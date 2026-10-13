@@ -1,0 +1,2 @@
+# Preserve original notice bytes, including upstream CRLF, across checkouts.
+docker/license-supplements/** -text
