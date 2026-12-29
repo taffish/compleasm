@@ -1,100 +1,28 @@
-# compleasm
+# Compleasm
 
-`compleasm` packages [Compleasm](https://github.com/huangnengCSU/compleasm) for TAFFISH.
+Compleasm assesses the completeness of genome assemblies and protein sets using BUSCO marker genes.
 
-Package identity:
+> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
 
-- name: `compleasm`; command: `taf-compleasm`; kind: `tool`
-- version: `0.2.10-r1`; image: `ghcr.io/taffish/compleasm:0.2.10-r1`
-- upstream: [v0.2.10](https://github.com/huangnengCSU/compleasm/releases/tag/v0.2.10)
-- source commit: `a275e9f40ef595e6d2c30dabc0ad75d6490ae923`
-- runtime: `compleasm 0.2.10`; TAFFISH packaging license: Apache-2.0
+**TAFFISH Tool** · `compleasm` · `0.2.10-r1` · [Upstream](https://github.com/huangnengCSU/compleasm) · [TAFFISH Hub](https://taffish.github.io/en/apps/compleasm/0.2.10-r1/)
 
-## What This App Packages
+**[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
-Compleasm assesses assembly/protein completeness using BUSCO marker genes.
-This successor retains the source-install route and native amd64/arm64 images.
-The upstream scientific implementation is unmodified. A narrow Python launcher
-replaces only the downloader in analysis commands: a selected, verified library
-is read-only, missing members fail closed, and unnecessary implicit downloads
-(eukaryota/placement files for a manually selected lineage) are avoided.
-The unchanged original console script is also available as `compleasm-upstream`.
+## Installation
 
-Upstream 0.2.10 fixes offline URLError handling and archive extraction, adds
-dataset identity headers to summaries/BUSCO-style tables, and explicitly marks
-`--min_complete` as deprecated/ignored. Completeness calculations remain upstream's.
+New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
 
-## Scope
-
-This app supports all six CLI subcommands: run, analyze, protein, miniprot,
-download and list; standard and autolineage executable dependencies are included.
-Prepared-library analysis is offline. Explicit `download` / `list --remote`
-and `compleasm-upstream` preserve upstream online behavior and require a persistent,
-writable `-L` directory. Those mutable downloads are not a managed snapshot.
-
-No production database is bundled. Auto-lineage needs eukaryota, its placement
-files and whichever descendant lineage it selects; missing members fail closed,
-not downloaded automatically. Preparing the entire catalog is never the default.
-The official release README, setup entry points and source expose CLI only:
-no official GUI, optional viewer extra, service or report UI was identified.
-GUI lifecycle/browser gates therefore do not apply.
-
-## Container Contents
-
-- Compleasm 0.2.10, miniprot 0.18 and HMMER 3.4
-- SEPP 4.5.6, PASTA 1.9.3, pplacer 1.1.alpha22, guppy and Java
-- Python 3.11, pandas 2.2.3 and DendroPy 5.0.8
-- `compleasm-db`: explicit verified library installer/checker
-- `compleasm-upstream`: unchanged native CLI; `compleasm`: offline-analysis adapter
-
-Source SHA256:
-`047ca8dbfec03505289e4682bd1d40d27f0e0d0e9654f6b71477229dd4c396f7`.
-Base multi-platform digest is pinned in Dockerfile. Exact resolved Conda packages,
-source provenance, upstream README and software licenses remain under
-`/opt/compleasm/share/`. Build checks only version/help/import/tiny non-rendering
-paths; full analyses and resource tests run after the image is built.
-
-## Usage
+Container platforms: `linux/amd64`, `linux/arm64`.
 
 ```sh
+taf update
 taf install compleasm 0.2.10-r1
-taf-compleasm -- --version
-taf-compleasm -- --help
-export TAFFISH_COMPLEASM_DB_PATH=/absolute/prepared/library
-taf-compleasm compleasm run -a genome.fa -o out -l eukaryota \
-  --odb odb12.2 -L /compleasm-db -t 8
-taf-compleasm compleasm protein -p proteins.faa -o proteins-out \
-  -l eukaryota --odb odb12.2 -L /compleasm-db -t 8
-taf-compleasm compleasm miniprot -a genome.fa -p proteins.faa -o align -t 8
 ```
 
-## Command Mode
+## Data and Databases
 
-Use `taf-compleasm compleasm run ...`, not `taf-compleasm run ...`:
-the latter tries to execute a program named run. `taf-compleasm miniprot`
-runs the standalone miniprot executable; `taf-compleasm compleasm miniprot`
-runs Compleasm's subcommand. Wrapper `--help` differs from upstream `-- --help`.
-
-## Inputs
-
-| Input | Meaning | Notes |
-| --- | --- | --- |
-| FASTA genome / proteins | Project-specific analysis inputs | Not shared downloadable resources |
-| miniprot GFF | Input for analyze | Upstream format |
-| BUSCO lineage / placement | Reusable versioned database members | Explicit lineage/ODB, verified snapshot |
-
-Use absolute or current-directory-visible paths. Upstream assembles subprocess
-commands with shell-like splitting: avoid spaces in input/output/library paths.
-
-## Output Notes
-
-`summary.txt` reports S/D/F/I/M (as applicable) and N; assembly analysis writes
-lineage-specific tables, GFF, translated proteins and marker genes.
-0.2.10 adds version/dataset headers. Existing stage markers may skip work:
-choose a fresh output directory. These are completeness estimates, not a substitute
-for biological review or a guarantee that an assembly is correct.
-
-## Resources, Databases, and Platform
+<details>
+<summary>Resources, Databases, and Platform</summary>
 
 Each dated lineage archive and each dated placement-file archive is an independent
 resource unit. This app pins the official 2026-10-08 catalog (1,248 rows):
@@ -136,7 +64,7 @@ size estimate: allocate ample space for archive + extracted data and cache.
 `--source-dir` can import exact official archives obtained separately; identity
 checks are unchanged. Online catalog refresh is not automatic.
 
-### Administrator-once / system-wide sharing
+#### Administrator-once / system-wide sharing
 
 An administrator can create a writable parent and run the same installer there:
 
@@ -162,7 +90,40 @@ to disable discovery. The stable mount is `/compleasm-db`; users still pass `-L`
 and select lineage/ODB themselves. Auto bind paths containing whitespace, commas,
 colons or glob characters are rejected; use a safe physical host path.
 
-## Backend Usage and Capability Matrix
+</details>
+
+## Quick Start
+
+Use `genome.fa`, a fresh `out/` path and a prepared `eukaryota` lineage for `odb12.2` mounted at `/compleasm-db`. The image does not include the database.
+
+```sh
+taf-compleasm-v0.2.10-r1 compleasm run -a genome.fa -o out -l eukaryota  --odb odb12.2 -L /compleasm-db -t 8
+```
+
+Read `out/summary.txt` for completeness counts and verify the dataset version in the header.
+
+## Usage
+
+```sh
+taf install compleasm 0.2.10-r1
+taf-compleasm -- --version
+taf-compleasm -- --help
+export TAFFISH_COMPLEASM_DB_PATH=/absolute/prepared/library
+taf-compleasm compleasm run -a genome.fa -o out -l eukaryota \
+  --odb odb12.2 -L /compleasm-db -t 8
+taf-compleasm compleasm protein -p proteins.faa -o proteins-out \
+  -l eukaryota --odb odb12.2 -L /compleasm-db -t 8
+taf-compleasm compleasm miniprot -a genome.fa -p proteins.faa -o align -t 8
+```
+
+### Command Mode
+
+Use `taf-compleasm compleasm run ...`, not `taf-compleasm run ...`:
+the latter tries to execute a program named run. `taf-compleasm miniprot`
+runs the standalone miniprot executable; `taf-compleasm compleasm miniprot`
+runs Compleasm's subcommand. Wrapper `--help` differs from upstream `-- --help`.
+
+### Backend Usage and Capability Matrix
 
 Native platforms: linux/amd64 and linux/arm64. Apptainer needs a Linux host.
 Select `TAFFISH_CONTAINER_BACKEND=docker`, `podman` or `apptainer`.
@@ -181,7 +142,109 @@ Network policy is optional/site-specific; the default analysis downloader is off
 without relying on engine firewall arguments. Explicit upstream download commands
 and the installer require online access unless exact archives are supplied locally.
 
-## Boundaries
+### TAFFISH help
+
+```sh
+taf-compleasm-v0.2.10-r1 --help
+```
+
+See [this release on TAFFISH Hub](https://taffish.github.io/en/apps/compleasm/0.2.10-r1/) for the original help and, where available, structured guides, parameters and command previews.
+
+## Inputs and Outputs
+
+### Inputs
+
+| Input | Meaning | Notes |
+| --- | --- | --- |
+| FASTA genome / proteins | Project-specific analysis inputs | Not shared downloadable resources |
+| miniprot GFF | Input for analyze | Upstream format |
+| BUSCO lineage / placement | Reusable versioned database members | Explicit lineage/ODB, verified snapshot |
+
+Use absolute or current-directory-visible paths. Upstream assembles subprocess
+commands with shell-like splitting: avoid spaces in input/output/library paths.
+
+### Output Notes
+
+`summary.txt` reports S/D/F/I/M (as applicable) and N; assembly analysis writes
+lineage-specific tables, GFF, translated proteins and marker genes.
+0.2.10 adds version/dataset headers. Existing stage markers may skip work:
+choose a fresh output directory. These are completeness estimates, not a substitute
+for biological review or a guarantee that an assembly is correct.
+
+## Technical Details
+
+Release: [v0.2.10-r1](https://github.com/taffish/compleasm/tree/v0.2.10-r1) · [Package manifest](https://github.com/taffish/compleasm/blob/3e601fcb692cd290268123e1d905c6c0f7bdf4f4/taffish.toml) · Image: `ghcr.io/taffish/compleasm:0.2.10-r1`
+
+<details>
+<summary>Package overview</summary>
+
+`compleasm` packages [Compleasm](https://github.com/huangnengCSU/compleasm) for TAFFISH.
+
+Package identity:
+
+- name: `compleasm`; command: `taf-compleasm`; kind: `tool`
+- version: `0.2.10-r1`; image: `ghcr.io/taffish/compleasm:0.2.10-r1`
+- upstream: [v0.2.10](https://github.com/huangnengCSU/compleasm/releases/tag/v0.2.10)
+- source commit: `a275e9f40ef595e6d2c30dabc0ad75d6490ae923`
+- runtime: `compleasm 0.2.10`; TAFFISH packaging license: Apache-2.0
+
+</details>
+
+<details>
+<summary>What This App Packages</summary>
+
+Compleasm assesses assembly/protein completeness using BUSCO marker genes.
+This successor retains the source-install route and native amd64/arm64 images.
+The upstream scientific implementation is unmodified. A narrow Python launcher
+replaces only the downloader in analysis commands: a selected, verified library
+is read-only, missing members fail closed, and unnecessary implicit downloads
+(eukaryota/placement files for a manually selected lineage) are avoided.
+The unchanged original console script is also available as `compleasm-upstream`.
+
+Upstream 0.2.10 fixes offline URLError handling and archive extraction, adds
+dataset identity headers to summaries/BUSCO-style tables, and explicitly marks
+`--min_complete` as deprecated/ignored. Completeness calculations remain upstream's.
+
+</details>
+
+<details>
+<summary>Scope</summary>
+
+This app supports all six CLI subcommands: run, analyze, protein, miniprot,
+download and list; standard and autolineage executable dependencies are included.
+Prepared-library analysis is offline. Explicit `download` / `list --remote`
+and `compleasm-upstream` preserve upstream online behavior and require a persistent,
+writable `-L` directory. Those mutable downloads are not a managed snapshot.
+
+No production database is bundled. Auto-lineage needs eukaryota, its placement
+files and whichever descendant lineage it selects; missing members fail closed,
+not downloaded automatically. Preparing the entire catalog is never the default.
+The official release README, setup entry points and source expose CLI only:
+no official GUI, optional viewer extra, service or report UI was identified.
+GUI lifecycle/browser gates therefore do not apply.
+
+</details>
+
+<details>
+<summary>Container Contents</summary>
+
+- Compleasm 0.2.10, miniprot 0.18 and HMMER 3.4
+- SEPP 4.5.6, PASTA 1.9.3, pplacer 1.1.alpha22, guppy and Java
+- Python 3.11, pandas 2.2.3 and DendroPy 5.0.8
+- `compleasm-db`: explicit verified library installer/checker
+- `compleasm-upstream`: unchanged native CLI; `compleasm`: offline-analysis adapter
+
+Source SHA256:
+`047ca8dbfec03505289e4682bd1d40d27f0e0d0e9654f6b71477229dd4c396f7`.
+Base multi-platform digest is pinned in Dockerfile. Exact resolved Conda packages,
+source provenance, upstream README and software licenses remain under
+`/opt/compleasm/share/`. Build checks only version/help/import/tiny non-rendering
+paths; full analyses and resource tests run after the image is built.
+
+</details>
+
+<details>
+<summary>Boundaries</summary>
 
 Ordinary analysis is unmodified upstream scientific code with a managed offline
 downloader; it does not accept an unmanifested library. For manually curated
@@ -191,18 +254,12 @@ a prepared snapshot. Full autolineage phylogenetic placement on production data
 has not been validated. Synthetic tests prove packaging mechanics, not scientific
 equivalence across all BUSCO datasets.
 
-## Troubleshooting
+</details>
 
-- Missing member: prepare a new selection/root and set DB_PATH; do not remove READY.
-- Corrupt inventory: preserve the affected root for diagnosis and reinstall to a new root.
-- Concurrent installer: wait for its lock owner; do not remove a live lock.
-- Empty summaries: inspect logs and correct input/lineage choice; use a fresh output.
-- Incorrect subcommand: name `compleasm` explicitly after `taf-compleasm`.
+<details>
+<summary>Testing</summary>
 
-## Testing
-
-The repaired 0.2.10-r1 candidate has passed the local publish-readiness gates;
-publication remains a maintainer action. Both native images passed final
+The repaired 0.2.10-r1 candidate passed the local pre-release checks. Both native images passed final
 app-root-context builds with dependency notices retained and verified.
 The ARM64 image passed 62 fresh/offline Podman probes (31 normal + 31 read-only),
 plus 24 real-wrapper checks with ordinary UID 501,
@@ -255,7 +312,21 @@ outputs go to explicit -o, disposable tests to unique /tmp, installer state/cach
 to its explicit host-bound parent. Python bytecode is disabled. No VOLUME/overlay
 assumption or fake mounted marker is used.
 
+</details>
+
+## Troubleshooting
+
+- Missing member: prepare a new selection/root and set DB_PATH; do not remove READY.
+- Corrupt inventory: preserve the affected root for diagnosis and reinstall to a new root.
+- Concurrent installer: wait for its lock owner; do not remove a live lock.
+- Empty summaries: inspect logs and correct input/lineage choice; use a fresh output.
+- Incorrect subcommand: name `compleasm` explicitly after `taf-compleasm`.
+
 ## License and Citation
+
+TAFFISH packaging: `Apache-2.0`.
+
+Upstream license information: Apache-2.0 AND MIT.
 
 TAFFISH packaging: Apache-2.0. Compleasm: Apache-2.0; its BUSCO-derived
 code is MIT (`LICENSE-BUSCO`). Before pruning Conda caches, the build archives
@@ -281,3 +352,7 @@ data nor republishes a modified database. Cite ODB12/12.2:
 [BUSCO update](https://doi.org/10.1093/molbev/msab199).
 Cite Compleasm: Huang and Li (2023), DOI
 [10.1093/bioinformatics/btad595](https://doi.org/10.1093/bioinformatics/btad595).
+
+### Citing TAFFISH
+
+Han K et al. [TAFFISH: shell-native command-level reproducibility for bioinformatics](https://doi.org/10.1093/bioinformatics/btag825). *Bioinformatics*. 2026;42(12):btag825.
