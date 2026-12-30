@@ -8,6 +8,13 @@ Compleasm assesses the completeness of genome assemblies and protein sets using 
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+Compleasm 0.2.10 checks genome and protein completeness. Name the desired command after the launcher.
+
+- **Analysis** — The default `compleasm` uses verified local libraries for analysis. `compleasm-upstream` exposes the original CLI with online fallback.
+- **Libraries** — `compleasm-db` downloads and verifies selected BUSCO resources. Lineage data are separate. Explicit `compleasm download` and `compleasm list --remote` also use the network.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
