@@ -2,9 +2,14 @@
 
 Compleasm assesses the completeness of genome assemblies and protein sets using BUSCO marker genes.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+Compleasm is developed by the [Compleasm project](https://github.com/huangnengCSU/compleasm). [TAFFISH](https://taffish.com) maintains this package and its container images.
 
-**TAFFISH Tool** · `compleasm` · `0.2.10-r1` · [Upstream](https://github.com/huangnengCSU/compleasm) · [TAFFISH Hub](https://taffish.github.io/en/apps/compleasm/0.2.10-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `compleasm` · `0.2.10-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/compleasm/0.2.10-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/compleasm) and [GHCR](https://github.com/taffish/compleasm/pkgs/container/compleasm).
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
